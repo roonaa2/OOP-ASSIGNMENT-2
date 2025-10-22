@@ -18,6 +18,7 @@ public:
         virtual void stopButtonClicked() = 0;
         virtual void restartButtonClicked() = 0;
         virtual void loopButtonClicked() = 0;
+        virtual void muteButtonClicked() = 0;  // NEW: Mute button
         virtual void volumeChanged(float newVolume) = 0;
     };
 
@@ -37,6 +38,7 @@ public:
     void setLoopState(bool isLooping);
     void setPlaybackState(bool isPlaying);
     void setVolumeLevel(float volume);
+    void setMuteState(bool isMuted);  // NEW: Mute state
 
 private:
     // GUI Elements
@@ -45,6 +47,7 @@ private:
     juce::TextButton stopButton{ "Stop" };
     juce::TextButton restartButton{ "Restart" };
     juce::TextButton loopButton{ "Loop: OFF" };
+    juce::TextButton muteButton{ "Mute: OFF" };  // NEW: Mute button
     juce::Slider volumeSlider;
     juce::Label volumeLabel{ "Volume" };
 
@@ -53,6 +56,7 @@ private:
 
     // State
     bool isPlaying = false;
+    bool isMuted = false;  // NEW: Mute state
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerGUI)
-}; #pragma once
+};

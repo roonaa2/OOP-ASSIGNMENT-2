@@ -3,7 +3,7 @@
 PlayerGUI::PlayerGUI()
 {
     // Configure buttons
-    for (auto* button : { &loadButton, &playButton, &stopButton, &restartButton, &loopButton })
+    for (auto* button : { &loadButton, &playButton, &stopButton, &restartButton, &loopButton, &muteButton })
     {
         button->addListener(this);
         addAndMakeVisible(button);
@@ -20,9 +20,10 @@ PlayerGUI::PlayerGUI()
     volumeLabel.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(volumeLabel);
 
-    // Set initial loop button state
+    // Set initial states
     setLoopState(false);
     setPlaybackState(false);
+    setMuteState(false);  // NEW: Initialize mute state
 }
 
 PlayerGUI::~PlayerGUI()
@@ -46,7 +47,7 @@ void PlayerGUI::resized()
 
     // Top row - transport buttons
     auto topRow = area.removeFromTop(buttonHeight + margin).reduced(margin);
-    int buttonWidth = (topRow.getWidth() - (5 * margin)) / 5;
+    int buttonWidth = (topRow.getWidth() - (6 * margin)) / 6;  // CHANGED: 6 buttons now
 
     loadButton.setBounds(topRow.removeFromLeft(buttonWidth));
     topRow.removeFromLeft(margin);
@@ -57,6 +58,8 @@ void PlayerGUI::resized()
     restartButton.setBounds(topRow.removeFromLeft(buttonWidth));
     topRow.removeFromLeft(margin);
     loopButton.setBounds(topRow.removeFromLeft(buttonWidth));
+    topRow.removeFromLeft(margin);
+    muteButton.setBounds(topRow.removeFromLeft(buttonWidth));  // NEW: Mute button position
 
     // Bottom row - volume control
     auto bottomRow = area.reduced(margin);
@@ -90,6 +93,10 @@ void PlayerGUI::buttonClicked(juce::Button* button)
     {
         listener->loopButtonClicked();
     }
+    else if (button == &muteButton)  // NEW: Mute button handler
+    {
+        listener->muteButtonClicked();
+    }
 }
 
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
@@ -110,12 +117,12 @@ void PlayerGUI::setLoopState(bool isLooping)
     if (isLooping)
     {
         loopButton.setButtonText("Loop: ON");
-        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::hotpink);
     }
     else
     {
         loopButton.setButtonText("Loop: OFF");
-        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::red);
+        loopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::lightblue);
     }
 }
 
@@ -126,16 +133,33 @@ void PlayerGUI::setPlaybackState(bool playing)
     if (isPlaying)
     {
         playButton.setButtonText("Pause");
-        playButton.setColour(juce::TextButton::buttonColourId, juce::Colours::orange);
+        playButton.setColour(juce::TextButton::buttonColourId, juce::Colours::hotpink);
     }
     else
     {
         playButton.setButtonText("Play");
-        playButton.setColour(juce::TextButton::buttonColourId, juce::Colours::green);
+        playButton.setColour(juce::TextButton::buttonColourId, juce::Colours::lightblue);
     }
 }
 
 void PlayerGUI::setVolumeLevel(float volume)
 {
     volumeSlider.setValue(volume, juce::dontSendNotification);
+}
+
+// NEW: Mute state setter
+void PlayerGUI::setMuteState(bool isMuted)
+{
+    this->isMuted = isMuted;
+
+    if (isMuted)
+    {
+        muteButton.setButtonText("Mute: ON");
+        muteButton.setColour(juce::TextButton::buttonColourId, juce::Colours::hotpink);
+    }
+    else
+    {
+        muteButton.setButtonText("Mute: OFF");
+        muteButton.setColour(juce::TextButton::buttonColourId, juce::Colours::lightblue);
+    }
 }
